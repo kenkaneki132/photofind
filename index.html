@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhotoFind · Search your photos by meaning</title>
+<meta name="description" content="Search your own photo folder with natural language, find similar shots and near-duplicates, and browse auto-generated albums. CLIP embeddings plus a from-scratch HNSW index, running entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23db2777'/><circle cx='28' cy='28' r='13' fill='none' stroke='%23fff' stroke-width='6'/><path d='M38 38 L52 52' stroke='%23fff' stroke-width='7' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">🔎 PhotoFind <small>search photos by meaning</small></div>
+  <div class="actions">
+    <label class="btn" for="folder">📁 Choose a photo folder</label><input id="folder" type="file" accept="image/*" webkitdirectory multiple hidden>
+    <label class="btn ghost" for="filesIn">Add photos</label><input id="filesIn" type="file" accept="image/*" multiple hidden>
+    <button class="btn ghost" id="samples">Try 20 sample images</button>
+  </div>
+</header>
+
+<main>
+  <form id="searchForm" class="search">
+    <input id="q" placeholder="Describe a photo: “sunset over a lake”, “a receipt”, “dog on grass”…" autocomplete="off" aria-label="Search photos">
+    <button class="btn">Search</button>
+  </form>
+  <div class="status"><progress id="prog" hidden></progress><span id="status">Your photos are analyzed on this device. Nothing is uploaded.</span></div>
+
+  <nav class="views" role="tablist">
+    <button class="on" data-view="all">All photos <span id="nAll">0</span></button>
+    <button data-view="results">Search results</button>
+    <button data-view="dupes">Near-duplicates <span id="nDup">0</span></button>
+    <button data-view="albums">Smart albums</button>
+    <button data-view="bench">Index benchmark</button>
+  </nav>
+
+  <section id="view-all" class="grid"></section>
+  <section id="view-results" class="grid" hidden></section>
+  <section id="view-dupes" hidden></section>
+  <section id="view-albums" hidden></section>
+  <section id="view-bench" hidden>
+    <article class="card">
+      <h2>HNSW vs. brute force</h2>
+      <p class="muted">PhotoFind indexes embeddings with a from-scratch <b>HNSW</b> graph (the algorithm used by FAISS's HNSW index and most vector databases). This benchmark builds an index over <i>N</i> synthetic CLIP-sized (512-d) vectors with embedding-like structure (clusters, low intrinsic dimensionality) and compares it with exact search over the same memory.</p>
+      <div class="row">
+        <label>Vectors <select id="benchN"><option>2000</option><option selected>5000</option><option>10000</option></select></label>
+        <label>efSearch <select id="benchEf"><option>16</option><option>32</option><option selected>64</option><option>128</option></select></label>
+        <button class="btn" id="runBench">Run benchmark</button>
+      </div>
+      <div id="benchOut"></div>
+    </article>
+  </section>
+
+  <dialog id="viewer"><img id="vImg" alt=""><div class="vside"><h3 id="vName"></h3><p class="muted">Most similar photos</p><div class="mini" id="vSimilar"></div><button class="btn ghost" id="vClose">Close</button></div></dialog>
+</main>
+<footer>Models: CLIP ViT-B/32 (image + text encoders) via transformers.js · Sample images from the transformers.js docs dataset on Hugging Face<div class="sm-badge-row"><a class="sm-badge" href="https://kenkaneki132.github.io/" title="See more projects by Sreevatsav Mourila"><svg class="sm-badge-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="sm-badge-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#sm-badge-g)"/><text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" font-family="ui-monospace,Menlo,monospace" font-size="26" font-weight="700" fill="#06121a">SM</text></svg><span>Sreevatsav Mourila · Portfolio</span><span class="sm-badge-arrow" aria-hidden="true">→</span></a></div></footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
